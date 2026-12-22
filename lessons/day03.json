@@ -1,0 +1,135 @@
+{
+  "day": 3,
+  "title": "函式：看第一行就知道它做什麼",
+  "steps": [
+    {
+      "id": "d3-sign",
+      "type": "read",
+      "title": "先看全貌",
+      "text": [
+        "函式就是一台機器：放東西進去，拿東西出來。C++ 要求你在第一行寫清楚進去的是什麼、出來的是什麼。這一行叫「簽名」。"
+      ],
+      "code": [
+        "double minCd(double k1, double na) {",
+        "    return k1 * 13.5 / na;",
+        "}"
+      ],
+      "notes": [
+        ["double", "最前面是出來的東西：一個小數。如果什麼都不回傳，就寫 void。"],
+        ["minCd", "函式的名字。"],
+        ["(double k1, double na)", "要放進去的東西，每一個都要寫型別。"]
+      ],
+      "after": [
+        "讀 AI 寫的程式，先只看每個函式的簽名，不看裡面。光看簽名就能知道整支程式大概怎麼分工。"
+      ]
+    },
+    {
+      "id": "d3-copy",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "text": ["addBias 把線寬加 2 nm。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "void addBias(double cd) {",
+        "    cd = cd + 2;",
+        "}",
+        "",
+        "int main() {",
+        "    double cd = 28;",
+        "    addBias(cd);",
+        "    std::cout << cd;",
+        "}"
+      ],
+      "options": ["30", "28", "0", "編譯錯誤"],
+      "correct": 1,
+      "output": "28",
+      "why": [
+        "呼叫 addBias(cd) 的時候，C++ 複製了一份 28 進去。函式改的是那份複製品，main 裡的 cd 沒有被動到。",
+        "兩個變數剛好都叫 cd，但它們是兩個不同的盒子。",
+        "這叫「傳值」（pass by value），是很常見的面試題。第 8 天會學怎麼讓函式改到原本那一個。"
+      ]
+    },
+    {
+      "id": "d3-order",
+      "type": "choice",
+      "title": "函式寫在後面可以嗎？",
+      "text": ["pitch 寫在 main 的下面。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    std::cout << pitch(14, 14);",
+        "}",
+        "",
+        "int pitch(int line, int space) {",
+        "    return line + space;",
+        "}"
+      ],
+      "options": ["印出 28", "編譯錯誤", "印出 0"],
+      "correct": 1,
+      "diag": "error: use of undeclared identifier 'pitch'",
+      "why": [
+        "編譯器從上往下讀。讀到第 4 行的時候，它還沒看過 pitch，所以不知道那是什麼。",
+        "解法有兩個：把函式搬到 main 上面，或是先在上面寫一行簽名，告訴編譯器「之後會有這個函式」。第二種做法就是標頭檔（.h）存在的原因，第 17 天會用到。"
+      ]
+    },
+    {
+      "id": "d3-swap",
+      "type": "bug",
+      "title": "編譯器抓不到的錯",
+      "text": [
+        "k1 = 0.3、NA = 0.33，答案應該是 12.27，程式卻印出 14.85，而且沒有任何警告。點出該改的那一行。"
+      ],
+      "code": [
+        "#include <iostream>",
+        "",
+        "double minCd(double k1, double na) {",
+        "    return k1 * 13.5 / na;",
+        "}",
+        "",
+        "int main() {",
+        "    std::cout << minCd(0.33, 0.3);",
+        "}"
+      ],
+      "line": 8,
+      "output": "14.85",
+      "why": [
+        "兩個數字放反了。因為 k1 和 na 都是 double，編譯器分不出來，只會照順序放進去。",
+        "編譯器能抓型別的錯，抓不到意思的錯。檢查 AI 寫的程式時，參數型別都一樣的函式要特別核對順序，最好再拿一組你知道答案的數字試跑。"
+      ]
+    },
+    {
+      "id": "d3-build",
+      "type": "arrange",
+      "title": "動手：寫一個算平均的函式",
+      "text": [
+        "目標：算兩個線寬的平均。27 和 28 的平均要印出 27.5。",
+        "main 已經寫好了，你要組出上面的 average。"
+      ],
+      "before": ["#include <iostream>", ""],
+      "tiles": [
+        "}",
+        "int average(int a, int b) {",
+        "    std::cout << (a + b) / 2;",
+        "double average(double a, double b) {",
+        "    return (a + b) / 2;",
+        "void average(double a, double b) {"
+      ],
+      "tail": ["", "int main() {", "    std::cout << average(27, 28);", "}"],
+      "solution": [3, 4, 0],
+      "expect": "27.5"
+    },
+    {
+      "id": "d3-say",
+      "type": "say",
+      "title": "寫需求給 AI",
+      "text": [
+        "你要請 AI 寫一個 C++ 函式，算一串線寬的平均。",
+        "只說「幫我算平均」，它就會自己猜很多事。除了算平均，你還會跟它講清楚哪些事？至少寫兩件。"
+      ],
+      "hint": "我會告訴它……",
+      "rubric": "合理的項目：輸入的型別或格式（例如一串 double）、回傳的型別、單位、空的清單怎麼辦、異常值或 NaN 怎麼處理、給一組輸入和正確答案當例子。講到兩項以上就是 2 分，一項是 1 分。如果沒講到空清單，回饋時一定要補充：空清單會變成除以 0，這是面試官很常追問的。"
+    }
+  ]
+}

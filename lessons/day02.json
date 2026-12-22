@@ -1,0 +1,129 @@
+{
+  "day": 2,
+  "title": "型別：先說好盒子多大",
+  "steps": [
+    {
+      "id": "d2-box",
+      "type": "read",
+      "title": "先看全貌",
+      "text": [
+        "Python 的變數像標籤，可以先貼在 28 上，之後改貼在一段文字上。",
+        "C++ 的變數像固定大小的盒子。建立的時候就要說清楚裝什麼，之後不能改。"
+      ],
+      "diagram": [
+        "int cd = 28;",
+        "  +----+",
+        "  | 28 |   4 bytes，只放整數",
+        "  +----+",
+        "",
+        "double na = 0.33;",
+        "  +--------+",
+        "  |  0.33  |   8 bytes，可放小數",
+        "  +--------+"
+      ],
+      "after": [
+        "為什麼要這麼麻煩？因為編譯器要在程式跑之前就決定每個盒子佔多少記憶體，也要決定用整數還是小數的方式計算。先決定好，跑起來就不用邊跑邊檢查。",
+        "上面的 bytes 數是一般電腦上的大小，你的 Mac 也是。"
+      ]
+    },
+    {
+      "id": "d2-div",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "text": ["在 Python 裡，7 / 2 是 3.5。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    int a = 7;",
+        "    int b = 2;",
+        "    std::cout << a / b;",
+        "}"
+      ],
+      "options": ["3.5", "3", "4", "編譯錯誤"],
+      "correct": 1,
+      "output": "3",
+      "why": [
+        "兩個 int 相除，結果還是 int，小數直接丟掉，不是四捨五入。",
+        "Python 的 / 會自動變成小數，想要整數才寫 //。C++ 只有 /，做哪一種除法看兩邊的型別。"
+      ]
+    },
+    {
+      "id": "d2-half",
+      "type": "choice",
+      "title": "這次盒子換成 double",
+      "text": ["sigma 是可以放小數的盒子，那結果呢？"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    double sigma = 1 / 2;",
+        "    std::cout << sigma;",
+        "}"
+      ],
+      "options": ["0.5", "0", "1", "編譯錯誤"],
+      "correct": 1,
+      "output": "0",
+      "why": [
+        "順序是先算右邊，再放進盒子。右邊的 1 和 2 都是整數，算出來已經是 0，放進 double 也救不回來。",
+        "只要有一邊是小數就好，寫成 1.0 / 2 就會得到 0.5。",
+        "這種錯誤編譯器不會擋，畫面上也沒有任何訊息。AI 寫的程式如果把整數拿來算比例，要特別看這裡。"
+      ]
+    },
+    {
+      "id": "d2-na",
+      "type": "bug",
+      "title": "錯在哪一行？",
+      "text": ["這段要算最小線寬 k1 × 波長 / NA，應該是十幾 nm，結果卻印出 inf（無限大）。點出該改的那一行。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    double k1 = 0.4;",
+        "    double lambda = 13.5;",
+        "    int na = 0.33;",
+        "    std::cout << k1 * lambda / na;",
+        "}"
+      ],
+      "line": 6,
+      "output": "inf",
+      "diag": "warning: implicit conversion from 'double' to 'int' changes value from 0.33 to 0",
+      "why": [
+        "na 是 int，0.33 放進去只剩 0，接著就變成除以 0。",
+        "注意編譯器說的是 warning，不是 error。warning 不會阻止程式產生，所以很容易被忽略，但它已經把答案講出來了。跟 AI 協作時，把 warning 一起貼給它，通常比描述症狀更快。"
+      ]
+    },
+    {
+      "id": "d2-build",
+      "type": "arrange",
+      "title": "動手：算 EUV 的最小線寬",
+      "text": [
+        "目標：k1 = 0.3、波長 13.5 nm、NA = 0.33，算出 k1 × 波長 / NA。",
+        "先建立要用到的變數，再印出結果。"
+      ],
+      "before": ["#include <iostream>", "", "int main() {"],
+      "tiles": [
+        "    int na = 0.33;",
+        "    std::cout << k1 * lambda / na;",
+        "    double lambda = 13.5;",
+        "    lambda = 13.5;",
+        "    double na = 0.33;",
+        "    double k1 = 0.3;"
+      ],
+      "tail": ["}"],
+      "solution": [5, 2, 4, 1],
+      "expect": "12.2727"
+    },
+    {
+      "id": "d2-say",
+      "type": "say",
+      "title": "面試題",
+      "text": [
+        "C++ 為什麼要你先寫清楚變數的型別？int 和 double 差在哪？",
+        "可以拿今天看到的例子來說明。"
+      ],
+      "hint": "因為編譯器需要……",
+      "rubric": "要點：(1) 編譯器要在執行前知道變數佔多少記憶體、用哪種運算，所以能提早抓錯或跑得快，講到其中一個就算。(2) int 只存整數，double 可以存小數，或舉出整數除法丟掉小數、0.33 變成 0 這類例子。講到兩點就是 2 分，講到一點是 1 分。"
+    }
+  ]
+}

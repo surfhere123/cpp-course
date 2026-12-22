@@ -1,0 +1,140 @@
+{
+  "day": 1,
+  "title": "程式碼怎麼變成能跑的東西",
+  "steps": [
+    {
+      "id": "d1-map",
+      "type": "read",
+      "title": "先看全貌",
+      "text": [
+        "Python 是讀到哪、跑到哪。C++ 會先把整份程式碼翻譯成一個執行檔，之後跑的是那個執行檔。",
+        "負責翻譯的程式叫「編譯器」。"
+      ],
+      "diagram": [
+        "Python",
+        "  程式碼 -> 邊讀邊跑",
+        "",
+        "C++",
+        "  程式碼 -> 編譯器 -> 執行檔 -> 跑",
+        "              |",
+        "              +-> 有錯就停在這裡"
+      ],
+      "after": [
+        "今天只要記得一件事：C++ 分成「編譯」和「執行」兩個階段。後面每一題都會用到。"
+      ]
+    },
+    {
+      "id": "d1-hello",
+      "type": "read",
+      "title": "最小的 C++ 程式",
+      "text": ["這個程式只做一件事：印出一行字。先知道每一行負責什麼就好，細節之後再拆。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    std::cout << \"CD = 28 nm\\n\";",
+        "    return 0;",
+        "}"
+      ],
+      "notes": [
+        ["#include <iostream>", "借用「把東西印到螢幕」的功能，像 Python 的 import。"],
+        ["int main() {", "程式從 main 開始跑。一個程式只有一個 main。"],
+        ["std::cout << ...;", "把右邊的東西送到螢幕。\\n 是換行。結尾的分號代表「這句講完了」。"],
+        ["return 0;", "告訴系統「正常結束」。在 main 裡可以省略，後面的例子就不寫了。"]
+      ]
+    },
+    {
+      "id": "d1-cout",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "text": ["Python 的 print 每次都會自動換行。C++ 的 cout 呢？"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    std::cout << \"CD = \";",
+        "    std::cout << 28;",
+        "    std::cout << \" nm\\n\";",
+        "}"
+      ],
+      "options": ["一行：CD = 28 nm", "三行，每個 cout 各一行", "編譯錯誤，文字和數字不能混著印"],
+      "correct": 0,
+      "output": "CD = 28 nm\n",
+      "why": [
+        "cout 只照你給的內容印，不會自己加換行。要換行就自己寫 \\n。",
+        "這是 C++ 的一貫作風：你沒說的事，它通常不會替你做。"
+      ]
+    },
+    {
+      "id": "d1-late",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "text": ["第 5 行用了 cd，但前面從來沒有建立過它。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    std::cout << \"start\\n\";",
+        "    std::cout << cd;",
+        "}"
+      ],
+      "options": ["印出 start，然後才報錯", "什麼都沒印", "印出 start，接著印 0"],
+      "correct": 1,
+      "diag": "error: use of undeclared identifier 'cd'",
+      "why": [
+        "編譯器翻譯到第 5 行就停了，執行檔根本沒有產生，所以第 4 行也沒機會跑。",
+        "同樣的程式用 Python 寫，會先印出 start，跑到下一行才出錯。如果那一行要跑三小時才會碰到，你三小時後才會發現。"
+      ]
+    },
+    {
+      "id": "d1-semi",
+      "type": "bug",
+      "title": "錯在哪一行？",
+      "text": ["這個程式編譯不過。點出你要修改的那一行。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    std::cout << \"dose = \"",
+        "    std::cout << 30;",
+        "}"
+      ],
+      "line": 4,
+      "diag": "error: expected ';' after expression",
+      "why": [
+        "第 4 行少了分號。C++ 不靠換行判斷句子結束，只看分號。",
+        "讀錯誤訊息的方法：先找 error，再看行號，再看它說少了什麼。一次只修第一個錯誤，因為後面的常常是被它連累的。"
+      ]
+    },
+    {
+      "id": "d1-build",
+      "type": "arrange",
+      "title": "動手：組一個完整的程式",
+      "text": [
+        "目標：印出 pitch = 36 nm，最後要換行。",
+        "點下面的程式碼，照順序排好。送出後，你的 Mac 會真的編譯並執行它，排錯了也沒關係，可以看到真正的錯誤訊息。"
+      ],
+      "tiles": [
+        "}",
+        "    print(\"pitch = 36 nm\")",
+        "int main() {",
+        "import iostream",
+        "    std::cout << \"pitch = 36 nm\\n\";",
+        "#include <iostream>"
+      ],
+      "solution": [5, 2, 4, 0],
+      "expect": "pitch = 36 nm\n"
+    },
+    {
+      "id": "d1-say",
+      "type": "say",
+      "title": "面試題",
+      "text": [
+        "「編譯錯誤」和「執行時才出現的錯誤」差在哪裡？你比較希望錯誤出現在哪個階段，為什麼？",
+        "用自己的話寫兩三句就好，不用查資料。"
+      ],
+      "hint": "編譯錯誤是……",
+      "rubric": "要點：(1) 編譯錯誤發生在產生執行檔之前，程式完全沒跑；執行期錯誤是程式跑起來之後才發生。(2) 希望出現在編譯階段，因為比較早發現、不用等跑到那一行、不會跑到使用者手上。講到兩點就是 2 分，講到一點是 1 分。"
+    }
+  ]
+}
