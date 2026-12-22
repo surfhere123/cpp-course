@@ -1,0 +1,172 @@
+{
+  "day": 7,
+  "title": "成品：線寬統計工具",
+  "steps": [
+    {
+      "id": "d7-map",
+      "type": "read",
+      "title": "這週的成品",
+      "text": [
+        "今天把前六天的東西組成一支完整的程式：給一串線寬量測值，算出平均和 3σ。",
+        "先不寫程式，先切成小塊。每一塊只做一件事，就變成一個函式。"
+      ],
+      "diagram": [
+        "一串線寬 -> mean  -> 平均",
+        "    |                 |",
+        "    +----> sigma <----+",
+        "             |",
+        "             v",
+        "          印出 3σ"
+      ],
+      "after": [
+        "σ 的算法：每個值減掉平均、平方、全部加起來，除以（個數 - 1），最後開根號。",
+        "開根號用 std::sqrt，檔案最上面要加 #include <cmath>。"
+      ]
+    },
+    {
+      "id": "d7-type",
+      "type": "choice",
+      "title": "暖身：這次會丟掉小數嗎？",
+      "text": ["sum 是 double，n 是 int。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    double sum = 10;",
+        "    int n = 4;",
+        "    std::cout << sum / (n - 1);",
+        "}"
+      ],
+      "options": ["3", "3.33333", "2.5", "編譯錯誤，型別不一樣"],
+      "correct": 1,
+      "output": "3.33333",
+      "why": [
+        "只要有一邊是 double，C++ 就會用小數來除。(n - 1) 是整數 3，會先變成 3.0 再除。",
+        "判斷的方法固定：看除號左右兩邊，兩邊都是整數才會丟掉小數。"
+      ]
+    },
+    {
+      "id": "d7-ai",
+      "type": "bug",
+      "title": "審查 AI 寫的 sigma",
+      "text": [
+        "這是 AI 交來的版本，編譯沒有任何警告。你拿 27、28、29 去試，答案應該是 1，它卻印出 0。",
+        "對照上一頁的算法，點出寫錯的那一行。"
+      ],
+      "code": [
+        "#include <cmath>",
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "double sigma(std::vector<double> v,",
+        "             double m) {",
+        "    double sum = 0;",
+        "    for (double x : v) {",
+        "        sum += x - m;",
+        "    }",
+        "    double var = sum / (v.size() - 1);",
+        "    return std::sqrt(var);",
+        "}",
+        "",
+        "int main() {",
+        "    std::cout << sigma({27, 28, 29}, 28);",
+        "}"
+      ],
+      "line": 9,
+      "output": "0",
+      "why": [
+        "少了平方。-1、0、1 直接相加會互相抵銷，剛好是 0。應該寫 sum += (x - m) * (x - m);",
+        "程式看起來很正常，也編譯得過，只有拿「自己手算得出來的小例子」去試才會發現。這是跟 AI 協作時最值得養成的習慣。"
+      ]
+    },
+    {
+      "id": "d7-one",
+      "type": "choice",
+      "title": "只有一筆資料呢？",
+      "text": ["平方已經補上了。這次只量了一個點。"],
+      "code": [
+        "#include <cmath>",
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "double sigma(std::vector<double> v,",
+        "             double m) {",
+        "    double sum = 0;",
+        "    for (double x : v) {",
+        "        sum += (x - m) * (x - m);",
+        "    }",
+        "    double var = sum / (v.size() - 1);",
+        "    return std::sqrt(var);",
+        "}",
+        "",
+        "int main() {",
+        "    std::cout << sigma({28}, 28);",
+        "}"
+      ],
+      "options": ["0", "nan", "1", "執行時中斷"],
+      "correct": 1,
+      "output": "nan",
+      "why": [
+        "個數 - 1 是 0，又變成 0 除以 0，得到 nan。",
+        "道理上也說得通：只有一個點，看不出資料有多分散。所以少於兩筆時，應該先檢查並明確處理。"
+      ]
+    },
+    {
+      "id": "d7-build",
+      "type": "arrange",
+      "title": "動手：把 main 組起來",
+      "text": [
+        "mean 和 sigma 都寫好了，先照昨天的方法看它們的簽名，再排出 main。",
+        "目標是兩行：mean = 28.5，下一行 3s = 4.5。"
+      ],
+      "before": [
+        "#include <cmath>",
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "double mean(std::vector<double> v) {",
+        "    double sum = 0;",
+        "    for (double x : v) sum += x;",
+        "    return sum / v.size();",
+        "}",
+        "",
+        "double sigma(std::vector<double> v,",
+        "             double m) {",
+        "    double sum = 0;",
+        "    for (double x : v) {",
+        "        sum += (x - m) * (x - m);",
+        "    }",
+        "    double var = sum / (v.size() - 1);",
+        "    return std::sqrt(var);",
+        "}",
+        "",
+        "int main() {",
+        "    std::vector<double> cds =",
+        "        {27, 28.5, 30};"
+      ],
+      "tiles": [
+        "    std::cout << \"3s = \" << s;",
+        "    const double s = sigma(cds, m);",
+        "    std::cout << \"mean = \" << m << \"\\n\";",
+        "    const double s = sigma(m, cds);",
+        "    const double m = mean(cds);",
+        "    std::cout << \"3s = \" << 3 * s;",
+        "    const int m = mean(cds);"
+      ],
+      "tail": ["}"],
+      "solution": [4, 1, 2, 5],
+      "expect": "mean = 28.5\n3s = 4.5"
+    },
+    {
+      "id": "d7-say",
+      "type": "say",
+      "title": "面試題：介紹你的程式",
+      "text": [
+        "面試官問：「說說你寫過的 C++ 小程式。」",
+        "用三四句話介紹這支線寬統計工具：它做什麼、怎麼切成函式、你怎麼確認答案是對的。"
+      ],
+      "hint": "我寫了一個工具，輸入是……",
+      "rubric": "要點：(1) 說得出輸入和輸出，例如輸入一串線寬、輸出平均和 3σ。(2) 說得出切成 mean、sigma 等函式、各做一件事。(3) 說得出驗證方法，例如拿 27、28、29 這種手算得出來的例子比對，或檢查只有一筆、空清單的情況。講到兩點以上是 2 分，一點是 1 分。feedback 最後附一段改好的完整說法，三四句，用他自己講到的內容為主。"
+    }
+  ]
+}

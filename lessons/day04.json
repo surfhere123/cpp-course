@@ -1,0 +1,158 @@
+{
+  "day": 4,
+  "title": "vector 與迴圈：處理一整串數字",
+  "steps": [
+    {
+      "id": "d4-map",
+      "type": "read",
+      "title": "先看全貌",
+      "text": [
+        "實際的資料很少只有一個數字。C++ 裡最常用來裝一整串資料的是 vector，用起來很像 Python 的 list。",
+        "差別在於：每一格都必須是同一種型別，建立時就要說好。"
+      ],
+      "diagram": [
+        "std::vector<double> cds",
+        "",
+        "  位置    0      1      2",
+        "       +------+------+------+",
+        "       | 27.9 | 28.1 | 28.3 |",
+        "       +------+------+------+"
+      ],
+      "notes": [
+        ["std::vector<double>", "尖括號裡寫每一格的型別。這串全部都是 double。"],
+        ["cds[0]", "第一格，位置從 0 開始算，跟 Python 一樣。"],
+        ["cds.push_back(28.5);", "在最後面加一格，等於 Python 的 append。"],
+        ["cds.size()", "現在有幾格，等於 Python 的 len(cds)。"]
+      ],
+      "after": ["要用 vector，檔案最上面要加 #include <vector>。"]
+    },
+    {
+      "id": "d4-size",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "code": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int main() {",
+        "    std::vector<int> cds = {26, 28, 30};",
+        "    cds.push_back(32);",
+        "    std::cout << cds.size() << \" \";",
+        "    std::cout << cds[1];",
+        "}"
+      ],
+      "options": ["3 28", "4 26", "4 28", "編譯錯誤"],
+      "correct": 2,
+      "output": "4 28",
+      "why": ["加了一格，所以變成 4 格。位置 1 是第二格，也就是 28。"]
+    },
+    {
+      "id": "d4-loop",
+      "type": "read",
+      "title": "兩種迴圈",
+      "text": ["AI 寫的程式裡，這兩種寫法都很常見，要都看得懂。"],
+      "code": [
+        "for (double cd : cds) {",
+        "    std::cout << cd;",
+        "}",
+        "",
+        "for (int i = 0; i < 3; i++) {",
+        "    std::cout << cds[i];",
+        "}"
+      ],
+      "notes": [
+        ["for (double cd : cds)", "等於 Python 的 for cd in cds。每一輪把一格的值放進 cd。"],
+        ["int i = 0", "開始前先做一次：i 從 0 開始。"],
+        ["i < 3", "每一輪開始前檢查，成立才繼續。"],
+        ["i++", "每一輪結束後做：i 加 1。"]
+      ],
+      "after": ["只是要把每一格看過一遍，用第一種就好，不用自己管位置，也就不會算錯。需要知道「第幾格」時才用第二種。"]
+    },
+    {
+      "id": "d4-copy",
+      "type": "choice",
+      "title": "猜猜看：會印出什麼？",
+      "text": ["想把每個線寬都加 2 nm。"],
+      "code": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int main() {",
+        "    std::vector<int> cds = {26, 28};",
+        "    for (int cd : cds) {",
+        "        cd = cd + 2;",
+        "    }",
+        "    std::cout << cds[0];",
+        "}"
+      ],
+      "options": ["28", "26", "編譯錯誤"],
+      "correct": 1,
+      "output": "26",
+      "why": [
+        "cd 是每一格的複製品，改了它，原本的 cds 不會變。跟第 3 天函式收到的 cd 是同一個道理。",
+        "真的要改到原本的資料，只差一個符號，第 8 天會教。先記得：沒有特別寫，C++ 就是複製。"
+      ]
+    },
+    {
+      "id": "d4-sum",
+      "type": "bug",
+      "title": "錯在哪一行？",
+      "text": ["兩個 0.5 加起來應該是 1，卻印出 0，編譯器也沒有任何警告。點出該改的那一行。"],
+      "code": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int main() {",
+        "    std::vector<double> d = {0.5, 0.5};",
+        "    int sum = 0;",
+        "    for (double x : d) {",
+        "        sum += x;",
+        "    }",
+        "    std::cout << sum;",
+        "}"
+      ],
+      "line": 6,
+      "output": "0",
+      "why": [
+        "sum += x 就是 sum = sum + x。0 + 0.5 算出 0.5，但要放回 int 的盒子，只剩 0。兩輪都這樣，所以最後還是 0。",
+        "把第 6 行改成 double sum = 0; 就對了。",
+        "跟第 2 天是同一個陷阱：資料是小數時，一路上每個盒子都要能裝小數。看到加總或平均的程式，第一個就檢查 sum 的型別。"
+      ]
+    },
+    {
+      "id": "d4-build",
+      "type": "arrange",
+      "title": "動手：加總一串線寬",
+      "text": ["目標：把 27、28、29.5 加起來，印出 84.5。", "這次有三行是多的，其中一行是 Python 的寫法。"],
+      "before": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int main() {",
+        "    std::vector<double> cds =",
+        "        {27, 28, 29.5};"
+      ],
+      "tiles": [
+        "        sum = cd;",
+        "    std::cout << sum;",
+        "    for cd in cds:",
+        "    double sum = 0;",
+        "    }",
+        "        sum = sum + cd;",
+        "    int sum = 0;",
+        "    for (double cd : cds) {"
+      ],
+      "tail": ["}"],
+      "solution": [3, 7, 5, 4, 1],
+      "expect": "84.5"
+    },
+    {
+      "id": "d4-say",
+      "type": "say",
+      "title": "面試題",
+      "text": ["C++ 的 vector 和 Python 的 list，有什麼一樣、有什麼不一樣？各講至少一點。"],
+      "hint": "一樣的是……不一樣的是……",
+      "rubric": "相同點：可以裝一整串、長度可以變、用位置（從 0 開始）取值，講到一項就算。不同點：vector 每一格必須是同一種型別、建立時就要決定型別、資料在記憶體裡連續排列所以比較快，講到一項就算。相同和不同都有講到是 2 分，只有一邊是 1 分。如果沒講到連續排列，回饋時用一句白話補充：資料一格接一格排在一起，這是面試常追問的。"
+    }
+  ]
+}

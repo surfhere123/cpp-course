@@ -1,0 +1,180 @@
+{
+  "day": 6,
+  "title": "const，以及怎麼讀別人的程式",
+  "steps": [
+    {
+      "id": "d6-map",
+      "type": "read",
+      "title": "先看全貌",
+      "text": [
+        "在建立變數的時候加上 const，意思是「之後不准改」。",
+        "Python 沒有真正擋得住修改的寫法，通常靠大寫變數名提醒彼此。C++ 是請編譯器幫你看著。"
+      ],
+      "code": [
+        "const double lambda = 13.5;",
+        "double dose = 30;"
+      ],
+      "notes": [
+        ["const double lambda", "EUV 波長，整支程式都不該變。"],
+        ["double dose", "劑量，之後可能會調整，所以不加。"]
+      ],
+      "after": ["讀程式時看到 const，就知道這個值從頭到尾都一樣，不用再往下找有沒有人改它。"]
+    },
+    {
+      "id": "d6-const",
+      "type": "choice",
+      "title": "猜猜看：會怎麼樣？",
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    const double lambda = 13.5;",
+        "    lambda = 193;",
+        "    std::cout << lambda;",
+        "}"
+      ],
+      "options": ["印出 193", "印出 13.5，第 5 行被忽略", "編譯錯誤"],
+      "correct": 2,
+      "diag": "error: cannot assign to variable 'lambda' with const-qualified type 'const double'",
+      "why": [
+        "編譯器直接擋下來，連執行的機會都沒有。這就是第 1 天說的：錯誤越早出現越好。"
+      ]
+    },
+    {
+      "id": "d6-auto",
+      "type": "choice",
+      "title": "AI 很愛寫的 auto",
+      "text": ["auto 是「請編譯器看右邊，自己決定型別」。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    auto n = 7;",
+        "    auto half = n / 2;",
+        "    std::cout << half;",
+        "}"
+      ],
+      "options": ["3.5", "3", "4", "編譯錯誤，沒有寫型別"],
+      "correct": 1,
+      "output": "3",
+      "why": [
+        "7 是整數，所以 n 是 int；int 除以 int 還是 int，所以 half 也是 int，結果是 3。",
+        "auto 不是 Python 那種可以隨時換型別的變數。型別在編譯時就決定了，只是沒寫出來。看到 auto 時，自己在心裡把型別補上。"
+      ]
+    },
+    {
+      "id": "d6-how",
+      "type": "read",
+      "title": "讀程式的順序",
+      "text": ["拿到一份沒看過的程式，不要從第一行讀到最後一行。照這個順序比較快："],
+      "diagram": [
+        "1. 看 main：整體在做什麼",
+        "2. 看簽名：每個函式收什麼、給什麼",
+        "3. 挑一個函式：看它怎麼做",
+        "4. 拿一組小數字，用手算跑一遍"
+      ],
+      "after": ["下一題就用這個順序試試看。"]
+    },
+    {
+      "id": "d6-read",
+      "type": "choice",
+      "title": "這支程式會印出什麼？",
+      "text": ["先看 main，再看 count 做了什麼。"],
+      "code": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int count(std::vector<double> v,",
+        "          double lo, double hi) {",
+        "    int n = 0;",
+        "    for (double x : v) {",
+        "        if (x < lo || x > hi) n++;",
+        "    }",
+        "    return n;",
+        "}",
+        "",
+        "int main() {",
+        "    std::cout << count(",
+        "        {25.9, 28, 30.2, 27.5}, 26, 30);",
+        "}"
+      ],
+      "options": ["4，總共 4 個", "2，在範圍內的有 2 個", "2，超出範圍的有 2 個"],
+      "correct": 2,
+      "output": "2",
+      "why": [
+        "條件是「小於下限，或大於上限」，所以數的是不合格的：25.9 和 30.2。",
+        "剛好合格的也是 2 個，只看輸出會以為自己猜對。所以測試的數字要挑「對和錯會得到不同答案」的。",
+        "名字只寫 count，看不出來在數什麼。改成 countOutOfSpec 就不會誤會。請 AI 改名字，是很便宜又有用的要求。"
+      ]
+    },
+    {
+      "id": "d6-assign",
+      "type": "bug",
+      "title": "錯在哪一行？",
+      "text": ["n 明明是 3，最後卻變成 0。點出該改的那一行。"],
+      "code": [
+        "#include <iostream>",
+        "",
+        "int main() {",
+        "    int n = 3;",
+        "    if (n = 0) {",
+        "        std::cout << \"empty \";",
+        "    }",
+        "    std::cout << n;",
+        "}"
+      ],
+      "line": 5,
+      "output": "0",
+      "diag": "warning: using the result of an assignment as a condition without parentheses",
+      "why": [
+        "一個等號是「放進去」，兩個等號才是「比較」。n = 0 把 0 放進 n，而且 0 會被當成不成立，所以 empty 也沒印。",
+        "Python 遇到這種寫法會直接報語法錯誤，C++ 只給 warning。",
+        "如果第 4 行寫成 const int n = 3;，第 5 行就會變成編譯錯誤。能加 const 就加，多一層保護。"
+      ]
+    },
+    {
+      "id": "d6-build",
+      "type": "arrange",
+      "title": "動手：數出不合格的線寬",
+      "text": [
+        "目標：規格是 26 到 30 nm，數出超出範圍的有幾個。",
+        "測試資料是 25.9、28、30.2，應該印出 2。"
+      ],
+      "before": [
+        "#include <iostream>",
+        "#include <vector>",
+        "",
+        "int countBad(std::vector<double> v) {",
+        "    const double lo = 26;",
+        "    const double hi = 30;"
+      ],
+      "tiles": [
+        "    return n;",
+        "        if (x < lo && x > hi) n++;",
+        "    for (double x : v) {",
+        "    const int n = 0;",
+        "    }",
+        "        if (x < lo || x > hi) n++;",
+        "    int n = 0;"
+      ],
+      "tail": [
+        "}",
+        "",
+        "int main() {",
+        "    std::cout << countBad(",
+        "        {25.9, 28, 30.2});",
+        "}"
+      ],
+      "solution": [6, 2, 5, 4, 0],
+      "expect": "2"
+    },
+    {
+      "id": "d6-say",
+      "type": "say",
+      "title": "面試題",
+      "text": ["const 有什麼用？為什麼不是「我自己記得不要改」就好？"],
+      "hint": "const 可以……",
+      "rubric": "要點：(1) const 讓編譯器在編譯時就擋下修改，不靠人記得。(2) 讀程式的人（同事、未來的自己、AI）一看就知道這個值不會變，或是能提早抓到 = 和 == 寫錯這類失誤。講到兩點是 2 分，一點是 1 分。"
+    }
+  ]
+}
